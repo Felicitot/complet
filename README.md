@@ -34,7 +34,7 @@ rivotra/
 
 **Comptes utilisateurs**
 - **Connexion obligatoire** (identifiant + mot de passe) pour accéder au portail ; consultation libre possible avec `PUBLIC_ACCESS=1`.
-- **Trois rôles** : *Lecteur* (consultation), *Prévisionniste* (consultation + « Actualiser »), *Administrateur* (tout).
+- **Deux rôles** : *Prévisionniste* (consultation, « Actualiser », son propre compte) et *Administrateur* (tout, y compris la gestion des comptes).
 - **Demande de compte** depuis l'écran de connexion, validée ensuite par un administrateur.
 - **Mon compte** : nom, e-mail, changement de mot de passe (les autres sessions sont alors fermées).
 - Mot de passe provisoire à **changer obligatoirement** à la première connexion ; **verrouillage** temporaire après 5 échecs.

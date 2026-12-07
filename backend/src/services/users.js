@@ -2,8 +2,7 @@
 //
 // Rôles :
 //  - "admin"          : tout, y compris Paramètres, Scripts & Tâches, Utilisateurs ;
-//  - "previsionniste" : consultation + bouton « Actualiser » ;
-//  - "lecteur"        : consultation seule.
+//  - "previsionniste" : consultation, bouton « Actualiser », son propre compte.
 //
 // Statuts : "active", "pending" (demande d'inscription à valider), "disabled".
 //
@@ -19,8 +18,8 @@ import { HttpError } from "../utils/http.js";
 const scrypt = promisify(crypto.scrypt);
 const FILE = () => dataPath("users.json");
 
-export const ROLES = ["admin", "previsionniste", "lecteur"];
-export const ROLE_LABELS = { admin: "Administrateur", previsionniste: "Prévisionniste", lecteur: "Lecteur" };
+export const ROLES = ["admin", "previsionniste"];
+export const ROLE_LABELS = { admin: "Administrateur", previsionniste: "Prévisionniste" };
 export const STATUSES = ["active", "pending", "disabled"];
 
 const MAX_FAILED = Number(process.env.LOGIN_MAX_FAILED ?? 5);
@@ -243,7 +242,7 @@ export async function createUser(input, { selfRegistration = false } = {}) {
   const fullName = normText(input.fullName, "Nom complet");
   const email = normEmail(input.email);
   validatePassword(input.password);
-  const role = selfRegistration ? "lecteur" : normRole(input.role ?? "lecteur");
+  const role = selfRegistration ? "previsionniste" : normRole(input.role ?? "previsionniste");
   const status = selfRegistration ? "pending" : normStatus(input.status ?? "active");
   if (selfRegistration && !fullName) throw new HttpError(400, "Indiquez votre nom complet.");
   const passwordHash = await hashPassword(input.password);

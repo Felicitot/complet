@@ -117,21 +117,21 @@ test("inscription : compte en attente jusqu'à validation par l'administrateur",
   const { data } = await s.json("GET", "/api/admin/users", undefined, admin);
   const lova = data.users.find((u) => u.username === "lova");
   assert.equal(lova.status, "pending");
-  assert.equal(lova.role, "lecteur");
+  assert.equal(lova.role, "previsionniste");
 
   await s.json("PATCH", `/api/admin/users/${lova.id}`, { status: "active" }, admin);
   const ok = await login("lova", "inscription1");
   assert.equal(ok.res.status, 200);
-  const lecteur = bearer(ok.data.token);
-  assert.equal((await s.get("/api/guidance/categories", lecteur)).status, 200);
-  assert.equal((await s.json("POST", "/api/guidance/refresh", undefined, lecteur)).res.status, 403);
+  const lova2 = bearer(ok.data.token);
+  assert.equal((await s.get("/api/guidance/categories", lova2)).status, 200);
+  assert.equal((await s.get("/api/admin/users", lova2)).status, 403);
 });
 
 test("désactivation et changement de rôle invalident les sessions", async () => {
   const { data } = await login("lova", "inscription1");
   const lova = bearer(data.token);
   const id = data.user.id;
-  await s.json("PATCH", `/api/admin/users/${id}`, { role: "previsionniste" }, admin);
+  await s.json("PATCH", `/api/admin/users/${id}`, { role: "admin" }, admin);
   assert.equal((await s.get("/api/auth/me", lova)).status, 401);
 
   await s.json("PATCH", `/api/admin/users/${id}`, { status: "disabled" }, admin);
@@ -160,7 +160,7 @@ test("réinitialisation du mot de passe par l'administrateur", async () => {
 test("garde-fous : pas d'auto-suppression ni de perte du dernier administrateur", async () => {
   const me = (await s.json("GET", "/api/auth/me", undefined, admin)).data.user;
   assert.equal((await s.json("DELETE", `/api/admin/users/${me.id}`, undefined, admin)).res.status, 400);
-  assert.equal((await s.json("PATCH", `/api/admin/users/${me.id}`, { role: "lecteur" }, admin)).res.status, 400);
+  assert.equal((await s.json("PATCH", `/api/admin/users/${me.id}`, { role: "previsionniste" }, admin)).res.status, 400);
   assert.equal((await s.json("PATCH", `/api/admin/users/${me.id}`, { status: "disabled" }, admin)).res.status, 400);
 
   const users = (await s.json("GET", "/api/admin/users", undefined, admin)).data.users;

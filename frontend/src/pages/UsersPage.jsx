@@ -45,7 +45,7 @@ function Badge({ status }) {
 
 function NewUserForm({ onCreated, onCancel }) {
   const { token } = useAuth();
-  const [form, setForm] = useState({ fullName: "", username: "", email: "", role: "lecteur", password: generatePassword() });
+  const [form, setForm] = useState({ fullName: "", username: "", email: "", role: "previsionniste", password: generatePassword() });
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: typeof e === "string" ? e : e.target.value }));
@@ -432,7 +432,7 @@ function UsersContent() {
 
           <div className="rounded-xl bg-canvas px-4 py-3 text-xs text-inkmuted">
             <strong className="text-ink">Rôles :</strong> <em>Administrateur</em> — tout, y compris Paramètres, Scripts &amp; Tâches et Utilisateurs ·{" "}
-            <em>Prévisionniste</em> — consultation et bouton « Actualiser » · <em>Lecteur</em> — consultation seule.
+            <em>Prévisionniste</em> — consultation, bouton « Actualiser » et gestion de son propre compte.
           </div>
         </>
       )}

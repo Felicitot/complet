@@ -8,7 +8,7 @@ import { setUnauthorizedHandler } from "../api/client.js";
 const AuthContext = createContext(null);
 const KEY = "rivotra.session";
 
-export const ROLE_LABELS = { admin: "Administrateur", previsionniste: "Prévisionniste", lecteur: "Lecteur" };
+export const ROLE_LABELS = { admin: "Administrateur", previsionniste: "Prévisionniste" };
 
 function readToken() {
   try {
@@ -98,7 +98,7 @@ export function AuthProvider({ children }) {
       configError,
       role: user?.role || null,
       isAdmin: user?.role === "admin",
-      canRefresh: user ? user.role !== "lecteur" : Boolean(config?.publicAccess),
+      canRefresh: user ? true : Boolean(config?.publicAccess),
       login,
       logout,
       changePassword,

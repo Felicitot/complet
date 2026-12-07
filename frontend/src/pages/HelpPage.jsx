@@ -94,7 +94,7 @@ export default function HelpPage() {
 
       <Section title="Votre compte">
         <p>Le portail est accessible avec un <strong>identifiant</strong> et un <strong>mot de passe</strong>. Sans compte, utilisez « Demander un compte » sur l'écran de connexion : un administrateur valide la demande avant votre première connexion.</p>
-        <p>Trois rôles existent : <strong>Lecteur</strong> (consultation), <strong>Prévisionniste</strong> (consultation et bouton « Actualiser ») et <strong>Administrateur</strong> (tout, y compris la gestion des comptes).</p>
+        <p>Deux rôles existent : <strong>Prévisionniste</strong> (consultation, bouton « Actualiser » et gestion de son compte) et <strong>Administrateur</strong> (tout, y compris la gestion des comptes).</p>
         <p>Dans <strong>Mon compte</strong>, modifiez votre nom, votre e-mail et votre mot de passe. Après 5 mauvais mots de passe, le compte est verrouillé 15 minutes (un administrateur peut le déverrouiller).</p>
       </Section>
 
