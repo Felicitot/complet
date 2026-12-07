@@ -1,6 +1,5 @@
 import { request } from "./client.js";
 
-export const login = (password) => request("/auth/login", { method: "POST", body: { password } });
 
 export const getSettings = (token) => request("/admin/settings", { token });
 export const saveSettings = (token, patch) => request("/admin/settings", { method: "PUT", body: patch, token });

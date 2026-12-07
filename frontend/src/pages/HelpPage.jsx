@@ -92,7 +92,14 @@ export default function HelpPage() {
         </dl>
       </Section>
 
+      <Section title="Votre compte">
+        <p>Le portail est accessible avec un <strong>identifiant</strong> et un <strong>mot de passe</strong>. Sans compte, utilisez « Demander un compte » sur l'écran de connexion : un administrateur valide la demande avant votre première connexion.</p>
+        <p>Trois rôles existent : <strong>Lecteur</strong> (consultation), <strong>Prévisionniste</strong> (consultation et bouton « Actualiser ») et <strong>Administrateur</strong> (tout, y compris la gestion des comptes).</p>
+        <p>Dans <strong>Mon compte</strong>, modifiez votre nom, votre e-mail et votre mot de passe. Après 5 mauvais mots de passe, le compte est verrouillé 15 minutes (un administrateur peut le déverrouiller).</p>
+      </Section>
+
       <Section title="Pour l'administrateur">
+        <p><strong>Utilisateurs</strong> : créez des comptes (avec un mot de passe provisoire à changer à la première connexion), validez ou refusez les demandes, changez les rôles, désactivez, réinitialisez un mot de passe ou supprimez un compte. L'onglet « Journal d'activité » retrace connexions et modifications.</p>
         <p><strong>Paramètres</strong> : indiquez où vos scripts déposent les PNG (par exemple <code className="rounded bg-canvas px-1">/data/guidances/{"{category}"}/{"{date}"}/{"{run}"}/{"{model}"}/J{"{day}"}.png</code>), testez le chemin, puis passez la catégorie en « Fichiers réels ». Réglez aussi la fréquence d'actualisation et la durée des archives.</p>
         <p><strong>Scripts &amp; Tâches</strong> : placez un script (.js, .py ou .sh) dans le dossier des scripts du serveur, créez la tâche, choisissez son intervalle et suivez son historique et ses journaux. Un échec passe la catégorie concernée en rouge et envoie une notification.</p>
       </Section>

@@ -4,6 +4,8 @@ build/
 .env
 .env.*
 !.env.example
-data/
+# Données d'exécution uniquement (pas backend/src/data/, qui contient du code).
+/data/
+backend/data/
 logs/
 *.log

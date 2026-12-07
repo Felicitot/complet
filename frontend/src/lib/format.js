@@ -22,6 +22,12 @@ export function fmtDateTime(iso) {
   return new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
+// Date et heure complètes : "07/12/2026 13:20".
+export function fmtDateTimeLong(iso) {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
 export function fmtDuration(startIso, endIso) {
   if (!startIso || !endIso) return "—";
   const s = Math.max(0, Math.round((Date.parse(endIso) - Date.parse(startIso)) / 1000));

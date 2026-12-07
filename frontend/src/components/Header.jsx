@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { RefreshCw, Sun } from "lucide-react";
 import { useAppData } from "../context/AppDataContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
+import UserMenu from "./UserMenu.jsx";
 import SearchBox from "./SearchBox.jsx";
 import NotificationsMenu from "./NotificationsMenu.jsx";
 
@@ -15,6 +17,7 @@ function useUtcClock() {
 
 export default function Header({ onPick }) {
   const { doRefresh, isRefreshing } = useAppData();
+  const { canRefresh } = useAuth();
   const now = useUtcClock();
   const dateLabel = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   const timeLabel = `${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`;
@@ -39,14 +42,17 @@ export default function Header({ onPick }) {
           <p>{timeLabel}</p>
         </div>
         <NotificationsMenu />
-        <button
-          onClick={doRefresh}
-          disabled={isRefreshing}
-          className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium transition-colors hover:bg-white/20 disabled:opacity-60 sm:px-4"
-        >
-          <RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} />
-          <span className="hidden sm:inline">{isRefreshing ? "Actualisation…" : "Actualiser"}</span>
-        </button>
+        {canRefresh && (
+          <button
+            onClick={doRefresh}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium transition-colors hover:bg-white/20 disabled:opacity-60 sm:px-4"
+          >
+            <RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} />
+            <span className="hidden sm:inline">{isRefreshing ? "Actualisation…" : "Actualiser"}</span>
+          </button>
+        )}
+        <UserMenu />
       </div>
     </header>
   );

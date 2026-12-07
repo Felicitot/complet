@@ -32,12 +32,20 @@ rivotra/
 - **Notifications** (cloche), statut par catégorie (disponible / en cours / erreur), compte à rebours de la prochaine actualisation automatique.
 - Sélections mémorisées dans le navigateur, affichage adapté au téléphone, page **Aide** intégrée.
 
-**Pour l'administrateur** (mot de passe)
+**Comptes utilisateurs**
+- **Connexion obligatoire** (identifiant + mot de passe) pour accéder au portail ; consultation libre possible avec `PUBLIC_ACCESS=1`.
+- **Trois rôles** : *Lecteur* (consultation), *Prévisionniste* (consultation + « Actualiser »), *Administrateur* (tout).
+- **Demande de compte** depuis l'écran de connexion, validée ensuite par un administrateur.
+- **Mon compte** : nom, e-mail, changement de mot de passe (les autres sessions sont alors fermées).
+- Mot de passe provisoire à **changer obligatoirement** à la première connexion ; **verrouillage** temporaire après 5 échecs.
+
+**Pour l'administrateur**
+- **Utilisateurs** : créer, valider/refuser les demandes, changer le rôle, désactiver/réactiver, déverrouiller, réinitialiser le mot de passe, supprimer ; **journal d'activité** (connexions, échecs, modifications).
 - **Paramètres** : brancher vos vrais PNG par modèle de chemin (avec bouton « Tester »), dossier des images satellites, fréquence d'actualisation, durée des archives.
 - **Scripts & Tâches** : planificateur, exécution de vos scripts (.js, .py, .sh), historique, durées et journaux ; un échec passe la catégorie en rouge et envoie une notification.
 
 **Qualité et exploitation**
-- 27 tests automatiques (`npm test` dans `backend/`).
+- 40 tests automatiques (`npm test` dans `backend/`), dont 13 sur les comptes.
 - Validation stricte de toutes les entrées, protection contre les traversées de chemin, scripts lancés sans shell, limitation du débit (connexion, actualisation), en-têtes de sécurité.
 - Docker Compose prêt à l'emploi.
 
@@ -60,14 +68,14 @@ npm run dev                 # http://localhost:5173
 ```
 
 > **Windows** : `cp` fonctionne dans Git Bash ; dans PowerShell ou l'invite de
-> commandes, utilisez `copy .env.example .env`. Sans fichier `.env`, le portail
-> fonctionne mais « Paramètres » et « Scripts & Tâches » restent désactivés
-> (le serveur l'indique au démarrage : « ADMIN_PASSWORD non défini »).
+> commandes, utilisez `copy .env.example .env`. Sans `ADMIN_PASSWORD`, aucun
+> compte ne peut être créé et le portail affiche un message de configuration.
 > Modifiez le `.env` puis **redémarrez** le backend.
 
-Ouvrez http://localhost:5173. Les images s'affichent immédiatement. Pour
-l'espace administrateur, ouvrez « Paramètres » ou « Scripts & Tâches » et
-saisissez le `ADMIN_PASSWORD` du backend.
+Ouvrez http://localhost:5173 et connectez-vous avec l'identifiant `admin` et le
+`ADMIN_PASSWORD` du backend (le compte est créé au premier démarrage). Avec la
+valeur d'exemple `change-me`, le portail vous demande aussitôt d'en choisir un
+nouveau. Créez ensuite les comptes des prévisionnistes depuis **Utilisateurs**.
 
 ## Démarrage avec Docker
 
@@ -125,8 +133,14 @@ portail ne fait que les lire.
 
 | Variable | Rôle | Défaut |
 |---|---|---|
-| `ADMIN_PASSWORD` | Mot de passe admin. **Sans lui, l'espace admin est désactivé.** | — |
-| `TOKEN_SECRET` | Clé de signature des jetons (12 h) | aléatoire à chaque démarrage |
+| `ADMIN_USERNAME` | Identifiant du compte administrateur initial | `admin` |
+| `ADMIN_PASSWORD` | Mot de passe du compte administrateur initial, créé au 1er démarrage s'il n'existe aucun compte. Ensuite, les mots de passe se changent dans le portail. | — |
+| `TOKEN_SECRET` | Clé de signature des sessions | aléatoire à chaque démarrage |
+| `SESSION_HOURS` | Durée d'une session | `12` |
+| `PUBLIC_ACCESS` | `1` = consultation des guidances sans connexion | `0` |
+| `ALLOW_REGISTRATION` | `0` = ferme les demandes de compte | `1` |
+| `LOGIN_MAX_FAILED` / `LOGIN_LOCK_MINUTES` | Verrouillage après N échecs, pendant M minutes | `5` / `15` |
+| `COOKIE_SECURE` | `1` = cookie de session seulement en HTTPS | `0` |
 | `CORS_ORIGIN` | Origine(s) du frontend, séparées par des virgules | `http://localhost:5173` |
 | `PORT` | Port de l'API | `4000` |
 | `DATA_DIR` | Réglages, historique, cache | `./data` |
@@ -138,26 +152,29 @@ Frontend : `VITE_API_URL` (`http://localhost:4000/api` en développement, `/api`
 
 ## Sécurité
 
-- Définissez un `ADMIN_PASSWORD` robuste et un `TOKEN_SECRET`. Le serveur avertit au démarrage si le mot de passe d'exemple `change-me` est conservé.
+- Définissez un `ADMIN_PASSWORD` robuste et un `TOKEN_SECRET`. Avec la valeur d'exemple `change-me`, le changement est imposé à la première connexion.
+- **Comptes** (`data/users.json`) : mots de passe hachés avec **scrypt** et sel individuel, jamais stockés en clair. La session est un jeton signé (HMAC-SHA256) placé dans un cookie `HttpOnly`/`SameSite=Lax` (et utilisable en en-tête `Authorization: Bearer`). Changer un mot de passe, un rôle ou désactiver un compte **révoque** immédiatement ses sessions. Les écritures via cookie exigent l'en-tête `X-Requested-With` (protection CSRF). Messages d'erreur de connexion génériques, verrouillage après échecs, journal d'audit (`data/audit.json`).
+- Garde-fous : un administrateur ne peut ni supprimer son propre compte ni retirer ses droits, et il reste toujours au moins un administrateur actif.
 - Placez le portail derrière **HTTPS** (reverse proxy) dès qu'il sort d'un réseau de confiance : le mot de passe et le jeton transitent sinon en clair.
 - **Dépendances (état au 17/11/2026)** : `sharp`, `express` et `vite` sont à jour. `npm audit` signale encore :
   - *backend* : 3 alertes « modérées » dans l'outil de recherche de fichiers interne d'`archiver`, que le code n'utilise jamais (il n'ajoute aux ZIP que des images en mémoire) ;
   - *frontend* : une alerte ReDoS sur `picomatch`, utilisé par les **outils de compilation** (Vite, Tailwind). Elle ne concerne ni le site compilé ni le serveur, et **aucune version corrigée n'existe encore** (la correction « automatique » proposée par npm rétrograde Vite et réintroduit une autre faille : ne la lancez pas).
   Relancez `npm audit` de temps en temps : la base d'avis évolue, et un correctif pourra apparaître.
 - Les scripts s'exécutent avec les droits du processus Node : ne placez dans `scripts/` que du code de confiance.
-- Les pages publiques (consultation, actualisation limitée à 1 fois / 10 s) n'exigent pas de compte ; seuls Paramètres et Scripts & Tâches sont protégés.
+- Toutes les pages exigent une connexion (sauf `PUBLIC_ACCESS=1`). Seuls `/api/health` et `/api/auth/config` restent publics.
 
 ## Tests
 
 ```bash
-cd backend && npm test      # 27 tests : API, validation, ZIP, fichiers réels, tâches, auth
+cd backend && npm test      # 40 tests : API, validation, ZIP, fichiers réels, tâches, comptes
 cd frontend && npm run build
 ```
 
 ## Limites connues et pistes d'évolution
 
 - **Les images sont simulées tant que vous ne branchez pas vos fichiers.** Le portail n'exécute ni ne lit aucune sortie de modèle (GRIB) par lui-même : il affiche des PNG.
-- Un seul compte administrateur (mot de passe unique). Pour plusieurs comptes ou un SSO, remplacer `backend/src/services/auth.js`.
+- Comptes stockés dans un fichier JSON : suffisant pour une équipe ; pour un annuaire (LDAP/SSO), remplacer `backend/src/services/users.js` (les middlewares de `auth.js` restent les mêmes).
+- Pas de réinitialisation du mot de passe par e-mail : un administrateur la fait depuis « Utilisateurs ».
 - Stockage en fichiers JSON et limitation de débit en mémoire : adaptés à **une instance** ; pour plusieurs instances, prévoir une base de données et Redis.
-- Pas encore : trajectoire cyclonique (Typhoon/Track Forecast), alertes par e-mail/SMS, sonde de valeurs en un point, accès par compte utilisateur.
+- Pas encore : trajectoire cyclonique (Typhoon/Track Forecast), alertes par e-mail/SMS, sonde de valeurs en un point.
 - Les diagrammes de `docs/uml/` décrivent le cœur du système (consultation, téléchargement, actualisation). Les ajouts récents (archives datées, ZIP, tâches planifiées, réglages, authentification) n'y figurent pas encore.

@@ -1,10 +1,12 @@
 // Démarre l'application sur un port libre, avec un environnement isolé
 // (dossiers temporaires, planificateur désactivé).
+// Par défaut, PUBLIC_ACCESS=1 (consultation sans connexion, comme avant
+// l'ajout des comptes) ; les tests des comptes passent { PUBLIC_ACCESS: "0" }.
 import fs from "fs";
 import os from "os";
 import path from "path";
 
-export async function startServer() {
+export async function startServer(env = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rivotra-test-"));
   const scripts = path.join(tmp, "scripts");
   fs.mkdirSync(scripts);
@@ -17,6 +19,8 @@ export async function startServer() {
   process.env.DISABLE_SCHEDULER = "1";
   process.env.REFRESH_MIN_INTERVAL_MS = "0";
   process.env.LOGIN_MAX_PER_MINUTE = "8";
+  process.env.PUBLIC_ACCESS = "1";
+  Object.assign(process.env, env);
 
   const { createApp } = await import("../src/app.js");
   const server = createApp().listen(0);

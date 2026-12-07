@@ -6,6 +6,8 @@ import ArchivesPage from "./pages/ArchivesPage.jsx";
 import TasksPage from "./pages/TasksPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import HelpPage from "./pages/HelpPage.jsx";
+import UsersPage from "./pages/UsersPage.jsx";
+import AccountPage from "./pages/AccountPage.jsx";
 import { useAppData } from "./context/AppDataContext.jsx";
 import { useHashRoute } from "./hooks/useHashRoute.js";
 
@@ -46,6 +48,8 @@ export default function App() {
   else if (route === "/taches") page = <TasksPage />;
   else if (route === "/parametres") page = <SettingsPage />;
   else if (route === "/aide") page = <HelpPage />;
+  else if (route === "/utilisateurs") page = <UsersPage />;
+  else if (route === "/compte") page = <AccountPage />;
   else
     page = (
       <div className="mt-10 text-center text-sm text-inkmuted">
