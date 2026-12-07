@@ -1,4 +1,5 @@
-# Démarrage : copier .env.example en .env, définir ADMIN_PASSWORD, puis
+# Démarrage : copier .env.example en .env, définir ADMIN_PASSWORD (mot de passe
+# du compte administrateur initial), puis
 #   docker compose up --build
 # Le portail est alors disponible sur http://localhost:8080
 services:
@@ -7,7 +8,11 @@ services:
     restart: unless-stopped
     environment:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Définissez ADMIN_PASSWORD dans le fichier .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       TOKEN_SECRET: ${TOKEN_SECRET:-}
+      PUBLIC_ACCESS: ${PUBLIC_ACCESS:-0}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-1}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
       TRUST_PROXY: "1"
     volumes:

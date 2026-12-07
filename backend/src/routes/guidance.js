@@ -15,6 +15,7 @@ import { listEvents } from "../services/events.js";
 import { runTask, getAutoSchedule } from "../services/tasks.js";
 import { HttpError, ah } from "../utils/http.js";
 import { rateLimit } from "../utils/rateLimit.js";
+import { publicAccess, requireRole } from "../services/auth.js";
 
 const router = Router();
 
@@ -47,8 +48,22 @@ router.get("/archives/dates", ah(async (req, res) => {
   res.json({ dates: Array.from({ length: archiveDays }, (_, i) => addDays(today, -i)) });
 }));
 
+// Le bouton « Actualiser » est réservé aux prévisionnistes et administrateurs
+// (sauf en accès public, où il reste ouvert comme avant).
+const canRefresh = requireRole("admin", "previsionniste");
+function refreshGuard(req, res, next) {
+  if (publicAccess() && !req.user) return next();
+  const chain = [...canRefresh];
+  const step = (err) => {
+    if (err) return next(err);
+    const mw = chain.shift();
+    return mw ? mw(req, res, step) : next();
+  };
+  step();
+}
+
 // Équivaut au bouton "Actualiser" : exécute la tâche intégrée et attend sa fin.
-router.post("/refresh", refreshLimiter, ah(async (req, res) => {
+router.post("/refresh", refreshGuard, refreshLimiter, ah(async (req, res) => {
   const { done } = await runTask("refresh-guidances", "manual");
   const result = await done;
   if (result.status !== "success") throw new HttpError(500, result.logs || "L'actualisation a échoué.");
